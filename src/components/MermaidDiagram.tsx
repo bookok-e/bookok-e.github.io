@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { Code2, Eye, AlertTriangle } from "lucide-react";
+import { AlertTriangle, Code2, Eye } from "lucide-react";
 
 interface MermaidDiagramProps {
   chart: string;
@@ -24,7 +24,8 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
           startOnLoad: false,
           theme: "neutral",
           securityLevel: "strict",
-          fontFamily: "ui-sans-serif, system-ui, sans-serif",
+          fontFamily:
+            '"SF Pro Text", system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
         });
 
         const { svg: renderedSvg } = await mermaid.render(diagramId, chart);
@@ -50,15 +51,15 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   }, [chart, diagramId]);
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs text-slate-600">
-        <span className="font-medium uppercase tracking-wider text-slate-500">
-          Mermaid Diagram
+    <div className="not-prose my-6 overflow-hidden rounded-[18px] border border-[#e0e0e0] bg-[#ffffff]">
+      <div className="flex items-center justify-between border-b border-[#e0e0e0] bg-[#f5f5f7] px-5 py-3 text-[12px] text-[#333333]">
+        <span className="font-semibold uppercase tracking-wider text-[#7a7a7a]">
+          Architecture Diagram
         </span>
         <button
           type="button"
           onClick={() => setShowSource((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+          className="apple-focus-ring apple-pressable inline-flex items-center gap-1.5 rounded-[11px] border-[3px] border-[#f0f0f0] bg-[#fafafc] px-3.5 py-1.5 text-[14px] font-normal leading-[1.43] tracking-[-0.224px] text-[#333333] cursor-pointer"
         >
           {showSource ? (
             <>
@@ -75,26 +76,26 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
       </div>
 
       {error ? (
-        <div className="p-4">
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
+        <div className="p-5">
+          <div className="mb-3 flex items-center gap-2 rounded-[8px] border border-[#e0e0e0] bg-[#f5f5f7] px-3 py-2 text-[14px] text-[#1d1d1f]">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#0066cc]" />
             <span>다이어그램 문법 오류로 원본 코드를 표시합니다: {error}</span>
           </div>
-          <pre className="overflow-x-auto rounded-lg bg-slate-900 p-4 text-xs text-slate-100">
+          <pre className="overflow-x-auto rounded-[11px] bg-[#272729] p-4 text-[12px] text-[#ffffff]">
             <code>{chart}</code>
           </pre>
         </div>
       ) : showSource ? (
-        <pre className="overflow-x-auto bg-slate-900 p-4 text-xs text-slate-100">
+        <pre className="overflow-x-auto bg-[#272729] p-5 text-[12px] text-[#ffffff]">
           <code>{chart}</code>
         </pre>
       ) : svg ? (
         <div
-          className="overflow-x-auto p-5 flex justify-center [&>svg]:max-w-full [&>svg]:h-auto"
+          className="overflow-x-auto p-6 flex justify-center [&>svg]:max-w-full [&>svg]:h-auto"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       ) : (
-        <div className="flex h-36 items-center justify-center text-sm text-slate-400">
+        <div className="flex h-36 items-center justify-center text-[14px] text-[#7a7a7a]">
           다이어그램 렌더링 중...
         </div>
       )}

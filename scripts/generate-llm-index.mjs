@@ -53,6 +53,7 @@ function collectDocs() {
         author: data.author ? String(data.author) : undefined,
         risk: data.risk ? String(data.risk) : undefined,
         pr: data.pr || undefined,
+        review: data.review || undefined,
         metrics: Array.isArray(data.metrics) ? data.metrics : [],
         repoPath: `content/${cat.id}/${file}`,
         url: `${SITE_URL}/docs/${cat.id}/${slug}/`,
@@ -60,7 +61,11 @@ function collectDocs() {
     }
   }
 
-  docs.sort((a, b) => b.date.localeCompare(a.date));
+  docs.sort((a, b) => {
+    const dateDiff = b.date.localeCompare(a.date);
+    if (dateDiff !== 0) return dateDiff;
+    return (b.pr?.number ?? 0) - (a.pr?.number ?? 0);
+  });
   return docs;
 }
 
@@ -87,7 +92,20 @@ function buildLlmsTxt(docs) {
     for (const doc of catDocs) {
       const metaParts = [`date: ${doc.date}`, `status: ${doc.status}`];
       if (doc.risk) metaParts.push(`risk: ${doc.risk}`);
-      if (doc.pr?.number) metaParts.push(`PR #${doc.pr.number}`);
+      if (doc.pr?.number) {
+        const prLabel = doc.pr.repo
+          ? `${doc.pr.repo}#${doc.pr.number}`
+          : `PR #${doc.pr.number}`;
+        metaParts.push(prLabel);
+      }
+      if (doc.review) {
+        const findingsCount = Array.isArray(doc.review.findings)
+          ? doc.review.findings.length
+          : 0;
+        metaParts.push(
+          `review: ${doc.review.verdict} (${doc.review.score}/100, findings: ${findingsCount})`
+        );
+      }
       if (doc.tags.length > 0) metaParts.push(`tags: ${doc.tags.join(", ")}`);
 
       lines.push(`- [${doc.title}](${doc.url})`);

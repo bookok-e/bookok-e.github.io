@@ -9,6 +9,10 @@ import {
   type DocMeta,
   type DocMetric,
   type PrMeta,
+  type ReviewCommit,
+  type ReviewFinding,
+  type ReviewMeta,
+  type ReviewScoreAxis,
   type TocItem,
   slugifyHeading,
 } from "./doc-types";
@@ -22,6 +26,10 @@ export {
   type DocMeta,
   type DocMetric,
   type PrMeta,
+  type ReviewCommit,
+  type ReviewFinding,
+  type ReviewMeta,
+  type ReviewScoreAxis,
   type TocItem,
 };
 
@@ -35,6 +43,64 @@ function normalizeDate(value: unknown): string {
 
 function isDocCategory(value: string): value is DocCategory {
   return DOC_CATEGORIES.includes(value as DocCategory);
+}
+
+function parseReviewMeta(raw: unknown): ReviewMeta | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+
+  const scores: ReviewScoreAxis[] = Array.isArray(obj.scores)
+    ? obj.scores
+        .filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
+        .map((item) => ({
+          label: String(item.label ?? ""),
+          score: Number(item.score ?? 0),
+          note: String(item.note ?? ""),
+        }))
+    : [];
+
+  const findings: ReviewFinding[] = Array.isArray(obj.findings)
+    ? obj.findings
+        .filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
+        .map((item) => {
+          const sev = item.severity;
+          const severity: ReviewFinding["severity"] =
+            sev === "high" || sev === "medium" || sev === "low" ? sev : "low";
+          return {
+            id: String(item.id ?? ""),
+            severity,
+            title: String(item.title ?? ""),
+            location: String(item.location ?? ""),
+            detail: String(item.detail ?? ""),
+            fix: String(item.fix ?? ""),
+          };
+        })
+    : [];
+
+  const commits: ReviewCommit[] = Array.isArray(obj.commits)
+    ? obj.commits
+        .filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
+        .map((item) => ({
+          sha: String(item.sha ?? ""),
+          title: String(item.title ?? ""),
+          desc: String(item.desc ?? ""),
+        }))
+    : [];
+
+  return {
+    verdict: typeof obj.verdict === "string" ? obj.verdict : "Reviewed",
+    score: typeof obj.score === "number" ? obj.score : Number(obj.score ?? 0),
+    ciStatus: typeof obj.ciStatus === "string" ? obj.ciStatus : undefined,
+    contractNotice:
+      typeof obj.contractNotice === "string" ? obj.contractNotice : undefined,
+    highlights: Array.isArray(obj.highlights)
+      ? obj.highlights.map(String)
+      : [],
+    aiSummary: typeof obj.aiSummary === "string" ? obj.aiSummary : undefined,
+    scores,
+    findings,
+    commits,
+  };
 }
 
 function parseDocFile(category: DocCategory, file: string): DocItem {
@@ -65,6 +131,7 @@ function parseDocFile(category: DocCategory, file: string): DocItem {
         ? data.risk
         : undefined,
     pr: data.pr && typeof data.pr === "object" ? (data.pr as PrMeta) : undefined,
+    review: parseReviewMeta(data.review),
     metrics: Array.isArray(data.metrics) ? (data.metrics as DocMetric[]) : [],
     repoPath: `content/${category}/${file}`,
     content,
@@ -93,7 +160,11 @@ export function getAllDocs(): DocMeta[] {
     }
   }
 
-  return docs.sort((a, b) => b.date.localeCompare(a.date));
+  return docs.sort((a, b) => {
+    const dateDiff = b.date.localeCompare(a.date);
+    if (dateDiff !== 0) return dateDiff;
+    return (b.pr?.number ?? 0) - (a.pr?.number ?? 0);
+  });
 }
 
 export function getDocBySlug(category: string, slug: string): DocItem | null {

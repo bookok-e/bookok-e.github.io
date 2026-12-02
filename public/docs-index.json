@@ -1,53 +1,8 @@
 {
   "siteUrl": "https://bookok-e.github.io",
-  "generatedAt": "2026-12-02T00:51:11.634Z",
-  "total": 2,
+  "generatedAt": "2026-12-02T01:32:20.313Z",
+  "total": 3,
   "docs": [
-    {
-      "slug": "pr-001-initial-hub",
-      "category": "pr-reviews",
-      "title": "PR #1: 문서 허브 초기 구축 및 자동 인덱스 파이프라인 리뷰",
-      "date": "2026-12-02",
-      "status": "approved",
-      "summary": "Next.js static export 기반 문서 허브 초기 스캐폴딩, Mermaid 시각화 렌더러, llms.txt 자동 생성 스크립트 검토 보고서",
-      "tags": [
-        "nextjs",
-        "github-pages",
-        "scaffold",
-        "llms-txt"
-      ],
-      "author": "AI Reviewer",
-      "risk": "low",
-      "pr": {
-        "number": 1,
-        "repo": "bookok-e/bookok-e.github.io",
-        "url": "https://github.com/bookok-e/bookok-e.github.io/pull/1",
-        "branch": "main",
-        "base": "main",
-        "filesChanged": 14,
-        "additions": 820,
-        "deletions": 4
-      },
-      "metrics": [
-        {
-          "label": "리스크 등급",
-          "value": "Low",
-          "tone": "good"
-        },
-        {
-          "label": "빌드 타깃",
-          "value": "Static Export",
-          "tone": "good"
-        },
-        {
-          "label": "자동 생성",
-          "value": "llms.txt",
-          "tone": "neutral"
-        }
-      ],
-      "repoPath": "content/pr-reviews/pr-001-initial-hub.md",
-      "url": "https://bookok-e.github.io/docs/pr-reviews/pr-001-initial-hub/"
-    },
     {
       "slug": "docs-hub-architecture",
       "category": "designs",
@@ -81,6 +36,322 @@
       ],
       "repoPath": "content/designs/docs-hub-architecture.md",
       "url": "https://bookok-e.github.io/docs/designs/docs-hub-architecture/"
+    },
+    {
+      "slug": "pr-006-data4library-candidates",
+      "category": "pr-reviews",
+      "title": "PR #6: feat: 정보나루 클라이언트와 1단계 후보 조회 구현",
+      "date": "2026-12-01",
+      "status": "open",
+      "summary": "외부 정보나루 Open API 연동 클라이언트, 1단계 후보 선정·시리즈 중복 제거·일일 캐시·부분 실패 허용 로직, 실제 응답 fixtures 및 계약 문서 동기화를 포함한 PR입니다.",
+      "tags": [
+        "data4library",
+        "recommendations",
+        "cache",
+        "resilience",
+        "api-contract"
+      ],
+      "author": "AI Reviewer",
+      "risk": "medium",
+      "pr": {
+        "number": 6,
+        "repo": "bookok-e/bookok-api",
+        "url": "https://github.com/bookok-e/bookok-api/pull/6",
+        "state": "OPEN",
+        "author": "SeoHyun1024",
+        "branch": "feat/data4library-candidates",
+        "base": "main",
+        "issue": 3,
+        "filesChanged": 20,
+        "additions": 3070,
+        "deletions": 24
+      },
+      "review": {
+        "verdict": "Approve with Suggestions",
+        "score": 93,
+        "ciStatus": "CI/check 통과 (15s · pytest 61 / ruff / pyright)",
+        "contractNotice": "BE 합의 필요: fetch_candidates 반환 타입(list[Candidate] → CandidateResult) 및 Library 위·경도 필드 추가",
+        "highlights": [
+          "정보나루 Open API 클라이언트 구현: HTTPS 강제, authKey·format=json 부착, 3초 타임아웃(타임아웃·연결 오류 한정 1회 재시도), HTTP 200 내 response.error 본문 검사 및 예외 메시지 내 URL(인증키) 노출 차단",
+          "1단계 후보 조회(fetch_candidates) 파이프라인: 분야별 asyncio.gather 병렬 호출, 부가기호 5·6·7 제외, NFKC 정규화 (서명, 저자) 시리즈 중복 제거(1권/권차없음 우선), 균등 몫 배분(_allocate) 및 라운드 로빈 보충",
+          "실측 기반 안정성 보완: 실제 API 호출 22회 중 9회가 3초 초과(최대 13초)함을 확인하고 당일 메모리 캐시(최대 50조합)와 일부 분야 실패 허용(degraded=['data4library']) 설계 적용",
+          "실제 API 응답 fixture 8종 및 테스트 481줄 추가, docs/03-api-spec.md · docs/05-roles.md · docs/06-appendix.md 계약 문서 최신화"
+        ],
+        "aiSummary": "실제 정보나루 API 호출 실측(응답 최대 13초, HTTP 200 오류 응답, 0건 시 docs 키 누락)을 근거로 캐시·타임아웃·부분 실패 허용을 설계한 점이 매우 우수합니다. 머지를 막는 치명적 결함은 없으며, 동시성(Cache Stampede), httpx 커넥션 풀 재사용, errCode 병행 검사에 대한 개선 제안을 포함합니다.",
+        "scores": [
+          {
+            "label": "설계 & 아키텍처",
+            "score": 92,
+            "note": "단일 책임 함수 분리, 실측 기반 캐시·장애 격리"
+          },
+          {
+            "label": "에러 처리 & 복원력",
+            "score": 90,
+            "note": "타임아웃 한정 1회 재시도, 부분 실패 허용 / 커넥션 풀 개선 여지"
+          },
+          {
+            "label": "보안 & 민감정보 보호",
+            "score": 95,
+            "note": "HTTPS 강제, 예외 메시지 내 authKey 차단, fixture 키 제거"
+          },
+          {
+            "label": "테스트 & 검증 품질",
+            "score": 94,
+            "note": "단위·계약·실제 응답 8종 커버, mock과 실스펙 괴리 방지"
+          },
+          {
+            "label": "문서 & 계약 동기화",
+            "score": 95,
+            "note": "03-api-spec, 05-roles, 06-appendix 모두 최신화"
+          }
+        ],
+        "findings": [
+          {
+            "id": "R1",
+            "severity": "medium",
+            "title": "일일 캐시 동시 미스(Cache Stampede) 및 타임존 의존성",
+            "location": "app/features/recommendations/candidates.py · _fetch_field()",
+            "detail": "1) 하루 첫 요청이나 캐시 만료 직후 동일 (age, kdc) 요청이 동시에 들어오면 _cache.get()이 모두 미스되어 정보나루 API를 중복 호출합니다(일 한도 500건 환경에서 불필요한 소모). 2) date.today()가 서버 로컬 타임존을 따르므로 컨테이너가 UTC일 경우 KST 오전 0~9시 사이에 날짜 경계가 어긋납니다.",
+            "fix": "모듈 수준 키별 asyncio.Lock 또는 in-flight Task 캐싱(single-flight)을 두고, KST 기준 날짜(datetime.now(ZoneInfo('Asia/Seoul')).date())를 사용하도록 통일하세요."
+          },
+          {
+            "id": "R2",
+            "severity": "medium",
+            "title": "매 call() 호출마다 httpx.AsyncClient 신규 생성",
+            "location": "app/integrations/data4library/client.py · call()",
+            "detail": "call() 내부에서 매번 async with httpx.AsyncClient(...)를 열고 닫기 때문에 HTTPS(TLS) 핸드셰이크와 TCP 연결을 재사용하지 못합니다. 분야 3개 병렬 호출 및 추후 소장 도서관 조회(최대 6회) 시 지연이 누적됩니다.",
+            "fix": "모듈 단위 lazy-init 클라이언트 또는 FastAPI lifespan에서 관리하는 공유 AsyncClient를 사용하고, 테스트 시 _transport 주입을 지원하도록 구성하세요."
+          },
+          {
+            "id": "R3",
+            "severity": "medium",
+            "title": "_check_body()의 errCode 병행 검사 누락 및 3초 타임아웃 실패율",
+            "location": "app/integrations/data4library/client.py · _check_body() & TIMEOUT_SECONDS",
+            "detail": "1) _check_body()가 response.error만 확인하고 errCode는 확인하지 않으며, 예외 detail에도 errCode를 남기지 않아 로그 추적이 어렵습니다. 2) 실측 22회 중 9회(41%)가 3초를 초과했으므로 서버 재시작/날짜 변경 직후 cold-cache 요청의 타임아웃 실패 가능성이 높습니다.",
+            "fix": "error 또는 errCode 존재 시 실패로 판정하고 detail에 errCode를 포함하세요. 또한 일 한도와 지연 허용치를 고려해 타임아웃 상향(예: 5~6초) 또는 서버 기동/자정 워밍업 도입 여부를 검토하세요."
+          },
+          {
+            "id": "R4",
+            "severity": "low",
+            "title": "교차 분야 간 시리즈 중복 시 1권 우선 규칙 미적용",
+            "location": "app/features/recommendations/candidates.py · _allocate()",
+            "detail": "단일 분야 내부(_dedupe_series)에서는 1권/권차없음을 우선 선택하지만, 앞 분야(kdc1)에 2권만 있고 뒷 분야(kdc2)에 1권이 있는 경우 _allocate()에서 앞 분야가 2권을 먼저 seen_series에 등록해 1권이 탈락할 수 있습니다.",
+            "fix": "현재 KDC 대주제 단위에서는 발생 빈도가 낮아 수용 가능하나, 엄격한 일관성이 필요하면 분야별 몫 선정 후 교차 중복 시 preference 비교로 교체하는 후처리를 검토하세요."
+          },
+          {
+            "id": "R5",
+            "severity": "low",
+            "title": "Library 위·경도 추가에 따른 후속 구현 및 BE 합의 확인",
+            "location": "app/features/libraries/schemas.py & docs/03-api-spec.md",
+            "detail": "Library 스키마와 API 명세에는 latitude·longitude가 반영되었으나 소장 조회 기능 자체가 아직 미구현이라 openapi.json에는 반영되지 않았습니다. 빈 문자열 파싱 시 float('') ValueError 방어 규약도 후속 구현에서 챙겨야 합니다.",
+            "fix": "BE 팀원과 CandidateResult 및 Library 필드 변경 합의 완료 후, 추후 libSrchByBook 파서 구현 시 빈 문자열/비정상 좌표 안전 파싱과 openapi.json 갱신을 함께 진행하세요."
+          }
+        ],
+        "commits": [
+          {
+            "sha": "41a91d5",
+            "title": "feat: 정보나루 API 클라이언트 call 구현",
+            "desc": "authKey·format=json 부착, 3초 타임아웃, 타임아웃/연결 오류 한정 1회 재시도, URL 미노출"
+          },
+          {
+            "sha": "68b9472",
+            "title": "feat: 1단계 후보 조회 fetch_candidates 구현",
+            "desc": "분야별 병렬 호출, 몫 배분·부족분 보충, 부가기호 5·6·7 제외, 시리즈 중복 제거"
+          },
+          {
+            "sha": "59eb826",
+            "title": "docs: 정보나루 실제 응답 fixtures 추가와 응답 형식 확인",
+            "desc": "3종 API 정상/오류/0건 응답 저장, 최대 13초 실측 및 HTTP 200 오류 형식 문서화"
+          },
+          {
+            "sha": "7848488",
+            "title": "feat: 정보나루 클라이언트 HTTPS 전환과 실제 응답 테스트",
+            "desc": "https://data4library.kr/api 전환, 실제 fixtures 6종 테스트 추가"
+          },
+          {
+            "sha": "b009dbf",
+            "title": "test: 실제 응답 fixtures로 fetch_candidates 검증",
+            "desc": "30대 철학 + 40대 문학, 흔한남매 아동 시리즈 제외, 0건 응답 검증"
+          },
+          {
+            "sha": "19a1aad",
+            "title": "feat: 후보 조회 하루 캐시, 일부 분야 실패 허용, 동률 ISBN 정렬",
+            "desc": "CandidateResult 계약 변경, service.py degraded 기록, 당일 메모리 캐시"
+          },
+          {
+            "sha": "5678f70",
+            "title": "feat: 소장 도서관 Library에 위도·경도 추가",
+            "desc": "Library 스키마 및 03-api-spec.md에 latitude·longitude(float | None) 반영"
+          },
+          {
+            "sha": "81fa2fa",
+            "title": "docs: 후보 조회 캐시·부분 실패 규칙과 소장 조회 확인 결과 반영",
+            "desc": "05-roles.md 및 06-appendix.md 최신화"
+          }
+        ]
+      },
+      "metrics": [
+        {
+          "label": "AI 종합 점수",
+          "value": "93 / 100",
+          "tone": "good"
+        },
+        {
+          "label": "프로덕션 변경",
+          "value": "+267 / -8 (20파일)",
+          "tone": "neutral"
+        },
+        {
+          "label": "리뷰 지적사항",
+          "value": "5건 (Med 3 · Low 2)",
+          "tone": "warn"
+        }
+      ],
+      "repoPath": "content/pr-reviews/pr-006-data4library-candidates.md",
+      "url": "https://bookok-e.github.io/docs/pr-reviews/pr-006-data4library-candidates/"
+    },
+    {
+      "slug": "pr-001-project-skeleton",
+      "category": "pr-reviews",
+      "title": "PR #1: init: 프로젝트 베이스라인 설정",
+      "date": "2026-12-01",
+      "status": "merged",
+      "summary": "추천 기능 병렬 개발을 위해 기능 단위(features/integrations/core) 백엔드 골격, 단계별 인터페이스 계약 스텁, 장애 폴백 흐름(service.py), 계약 테스트 9건 및 OpenAPI 산출물을 구축하고 머지한 초기 베이스라인 PR입니다.",
+      "tags": [
+        "baseline",
+        "architecture",
+        "api-contract",
+        "openapi",
+        "ci"
+      ],
+      "author": "AI Reviewer",
+      "risk": "low",
+      "pr": {
+        "number": 1,
+        "repo": "bookok-e/bookok-api",
+        "url": "https://github.com/bookok-e/bookok-api/pull/1",
+        "state": "MERGED",
+        "author": "zionhann",
+        "branch": "feat/project-skeleton",
+        "base": "main",
+        "filesChanged": 39,
+        "additions": 2299,
+        "deletions": 23
+      },
+      "review": {
+        "verdict": "Approved & Merged",
+        "score": 94,
+        "ciStatus": "계약 테스트 9건 통과 · test_openapi 정합성 검증 · ruff / pyright CI 구성",
+        "highlights": [
+          "기능 단위 백엔드 구조 정립: 계층형 대신 app/features(recommendations, libraries), app/integrations(data4library), app/core로 분리하고 features → integrations, core 단방향 의존만 허용하도록 CLAUDE.md에 규칙 명시",
+          "추천 인터페이스 계약 고정: 정보나루·예스24·LLM 담당 3인의 병렬 개발을 위해 schemas.py(내부 snake_case, API 응답 CamelModel camelCase)와 단계 함수 스텁(candidates, books, rank, explain, repository) 시그니처·docstring 규칙을 선제 고정",
+          "추천 오케스트레이션 및 장애 폴백 구현: service.py에서 전체 흐름을 실제 연결하고, 임베딩 장애 시 대출순 3권 대체, 저장 실패 시 추천 결과 정상 반환, 입력 오류(400 invalid_input) 및 외부 장애(503 upstream_unavailable) 응답 매핑 완료",
+          "계약 테스트 9건(정상 흐름·임베딩 폴백·저장 실패·camelCase·400/503) 및 openapi.json 자동 동기화 테스트(tests/test_openapi.py) 구축, 리뷰 피드백(로그 개인정보 차단·오류 스키마 정리·이유 누락 폴백) 반영 후 머지"
+        ],
+        "aiSummary": "초기 베이스라인 PR로서 3인 병렬 개발 및 AI 코딩 에이전트 협업을 전제로 경계와 계약을 먼저 잠근 설계 판단이 매우 탁월합니다. 특히 오케스트레이션(service.py)과 장애 폴백 규칙을 스텁 단계부터 실제 동작 코드와 계약 테스트로 고정해 후속 구현 PR(#6 등)의 회귀를 구조적으로 차단했습니다.",
+        "scores": [
+          {
+            "label": "설계 & 모듈 경계",
+            "score": 96,
+            "note": "기능 단위 응집 구조와 features 간 교차 import 차단 규칙"
+          },
+          {
+            "label": "계약 & 스키마 안정성",
+            "score": 95,
+            "note": "CamelModel 자동 직렬화와 openapi.json 스냅샷 검증"
+          },
+          {
+            "label": "에러 처리 & 폴백",
+            "score": 93,
+            "note": "임베딩 폴백·저장 실패 무시·400/503 경계 일관성"
+          },
+          {
+            "label": "테스트 & OpenAPI 자동화",
+            "score": 92,
+            "note": "단계 함수 모킹 기반 계약 테스트 9건 및 CI(ruff/pyright) 구성"
+          },
+          {
+            "label": "문서 & 협업 가이드",
+            "score": 94,
+            "note": "CLAUDE.md, README.md, docs/02·03·05-roles 동기화"
+          }
+        ],
+        "findings": [
+          {
+            "id": "R1",
+            "severity": "medium",
+            "title": "조건 완화 제안(relaxSuggestions) 빈 배열 스텁의 후속 계약 구체화 필요",
+            "location": "app/features/recommendations/service.py & schemas.py",
+            "detail": "현재 relaxSuggestions는 빈 배열([])로만 반환되도록 고정되어 있어, 추후 조건 완화 로직이 추가될 때 제안 타입(문자열 vs 구조화 객체)과 트리거 조건(후보 부족 시점)에 대해 프런트엔드와 재합의가 필요합니다.",
+            "fix": "후보 수 임계치 미만일 때 반환할 RelaxSuggestion 스키마(필드명·코드값)를 docs/03-api-spec.md에 사전 정의하고 계약 테스트 케이스를 1건 추가해 두세요."
+          },
+          {
+            "id": "R2",
+            "severity": "medium",
+            "title": "service.py 단계별 외부 호출 타임아웃 예산(Budget) 경계 미명시",
+            "location": "app/features/recommendations/service.py",
+            "detail": "candidates → books → rank → explain → repository 순차·병렬 단계가 연결되어 있으나, 전체 요청 SLA 대비 각 단계가 점유할 수 있는 최대 타임아웃 예산이 계약 docstring에 수치로 정의되어 있지 않습니다.",
+            "fix": "정보나루·예스24·LLM 각 단계 함수 docstring과 service.py 주석에 단계별 목표 지연 및 상한 타임아웃(예: 후보 3~5초, 메타 조회 N초)을 명시해 후속 구현 기준을 통일하세요."
+          },
+          {
+            "id": "R3",
+            "severity": "low",
+            "title": "미구현 기능(소장 조회·피드백·클릭) 확장용 공통 규약 선제 정리",
+            "location": "app/features/libraries/ & app/core/schema.py",
+            "detail": "담당자 미정으로 소장 도서관 조회 스키마/스텁만 포함되었으며, 피드백·클릭 등 후속 도메인 추가 시 사용할 공통 응답 래퍼나 페이징·정렬 파라미터 규칙은 아직 정의되지 않았습니다.",
+            "fix": "신규 feature 폴더 추가 시 동일한 router/schemas/service/tests 템플릿을 따르도록 CLAUDE.md에 체크리스트를 보강해 두면 구조 일관성이 유지됩니다."
+          },
+          {
+            "id": "R4",
+            "severity": "low",
+            "title": "GitHub Actions CI에서 uv 패키지 캐시 최적화 여지",
+            "location": ".github/workflows/ci.yml",
+            "detail": "ruff, pyright, pytest 검증 파이프라인이 깔끔하게 구성되었으나, uv.lock(1,193줄) 기반 의존성 설치 캐싱이 없으면 워크플로 실행 시간이 반복 누적될 수 있습니다.",
+            "fix": "setup-uv의 enable-cache 옵션을 활용해 uv.lock 해시 기반 캐싱을 활성화하면 CI 피드백 루프를 더 단축할 수 있습니다."
+          }
+        ],
+        "commits": [
+          {
+            "sha": "8fa2591",
+            "title": "feat: 인터페이스 계약을 포함한 백엔드 프로젝트 골격 추가",
+            "desc": "기능 단위 폴더 구조(features/integrations/core), 추천 단계 스텁, service.py 흐름·폴백, 계약 테스트 9건 및 openapi.json 구성"
+          },
+          {
+            "sha": "9a1c96a",
+            "title": "docs: 분야 여러 개 선택 시 후보 배분 규칙 명시",
+            "desc": "후보 총 30권 고정, 분야별 균등 배분 후 부족분 타 분야 보충 및 최종 3권 유사도 선정 기준 명시"
+          },
+          {
+            "sha": "70ac0b6",
+            "title": "chore: 계약 엣지케이스 보완, 문서 정합성 수정 및 ruff/pyright CI 추가",
+            "desc": "계약 엣지케이스 보완, 문서 정합성 교정, GitHub Actions ruff/pyright 정적 검사 도입"
+          },
+          {
+            "sha": "e50fe2b",
+            "title": "fix: PR #1 리뷰 피드백 반영",
+            "desc": "로그 내 개인정보 차단, 오류 스키마 정리, 추천 이유 누락 시 폴백 등 리뷰 피드백 반영"
+          }
+        ]
+      },
+      "metrics": [
+        {
+          "label": "AI 종합 점수",
+          "value": "94 / 100",
+          "tone": "good"
+        },
+        {
+          "label": "변경 규모",
+          "value": "39파일 (+2,299 / -23)",
+          "tone": "neutral"
+        },
+        {
+          "label": "계약 테스트",
+          "value": "9건 통과 + OpenAPI",
+          "tone": "good"
+        }
+      ],
+      "repoPath": "content/pr-reviews/pr-001-project-skeleton.md",
+      "url": "https://bookok-e.github.io/docs/pr-reviews/pr-001-project-skeleton/"
     }
   ]
 }

@@ -26,7 +26,7 @@ function getNodeText(node: ReactNode): string {
 
 export default function MarkdownViewer({ content }: MarkdownViewerProps) {
   return (
-    <article className="prose prose-slate max-w-none prose-headings:scroll-mt-20 prose-a:text-indigo-600 hover:prose-a:text-indigo-500 prose-table:block prose-table:overflow-x-auto">
+    <article className="prose max-w-none prose-headings:scroll-mt-28 prose-table:block prose-table:overflow-x-auto">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

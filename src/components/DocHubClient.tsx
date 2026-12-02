@@ -2,14 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Search,
-  Tag,
-  Calendar,
-  GitPullRequest,
-  ArrowUpRight,
-  X,
-} from "lucide-react";
+import { Calendar, GitPullRequest, Search, X } from "lucide-react";
 import {
   CATEGORY_LABELS,
   DOC_CATEGORIES,
@@ -20,35 +13,6 @@ import {
 interface DocHubClientProps {
   docs: DocMeta[];
 }
-
-const RISK_BADGES: Record<
-  NonNullable<DocMeta["risk"]>,
-  { label: string; className: string }
-> = {
-  low: {
-    label: "Risk: Low",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  },
-  medium: {
-    label: "Risk: Medium",
-    className: "bg-amber-50 text-amber-700 border-amber-200",
-  },
-  high: {
-    label: "Risk: High",
-    className: "bg-orange-50 text-orange-700 border-orange-200",
-  },
-  critical: {
-    label: "Risk: Critical",
-    className: "bg-rose-50 text-rose-700 border-rose-200",
-  },
-};
-
-const METRIC_TONES: Record<string, string> = {
-  good: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  warn: "bg-amber-50 text-amber-700 border-amber-200",
-  danger: "bg-rose-50 text-rose-700 border-rose-200",
-  neutral: "bg-slate-100 text-slate-700 border-slate-200",
-};
 
 export default function DocHubClient({ docs }: DocHubClientProps) {
   const [query, setQuery] = useState("");
@@ -95,58 +59,65 @@ export default function DocHubClient({ docs }: DocHubClientProps) {
   }, [docs, query, selectedCategory, selectedTag]);
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="제목, 요약, 태그, PR 번호로 검색 (예: 142, architecture, mermaid)..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-8 space-y-8">
+      <div className="mx-auto max-w-[980px] text-center">
+        <h2 className="font-display text-[34px] sm:text-[40px] font-semibold leading-[1.1] tracking-normal text-[#1d1d1f]">
+          문서 &amp; 리뷰 아카이브
+        </h2>
+        <p className="mt-3 text-[17px] font-normal leading-[1.47] tracking-[-0.374px] text-[#333333]">
+          모든 PR 리뷰, 설계 문서, ADR은 순수 Markdown 원본으로 저장되며
+          카테고리·태그·PR 번호로 즉시 탐색할 수 있습니다.
+        </p>
+      </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("all")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                selectedCategory === "all"
-                  ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              전체 ({docs.length})
-            </button>
-            {DOC_CATEGORIES.map((category) => {
-              const count = docs.filter((d) => d.category === category).length;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                    selectedCategory === category
-                      ? "bg-indigo-600 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  {CATEGORY_LABELS[category].label} ({count})
-                </button>
-              );
-            })}
-          </div>
+      {/* Search & Configurator Option Chips */}
+      <div className="mx-auto max-w-[980px] space-y-4">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7a7a7a]" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="문서 제목, 요약, 태그, PR 번호 검색 (예: 6, data4library, architecture)"
+            className="apple-focus-ring h-[44px] w-full rounded-full border border-black/[0.08] bg-[#ffffff] pl-12 pr-5 text-[17px] font-normal leading-[1.47] tracking-[-0.374px] text-[#1d1d1f] placeholder:text-[#7a7a7a]"
+          />
         </div>
 
-        {allTags.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-              <Tag className="h-3.5 w-3.5" />
-              태그:
-            </span>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("all")}
+            className={`apple-focus-ring apple-pressable rounded-full bg-[#ffffff] px-4 py-2 text-[14px] font-normal leading-[1.43] tracking-[-0.224px] text-[#1d1d1f] cursor-pointer ${
+              selectedCategory === "all"
+                ? "border-2 border-[#0071e3]"
+                : "border border-[#e0e0e0] hover:border-[#0066cc]"
+            }`}
+          >
+            전체 ({docs.length})
+          </button>
+
+          {DOC_CATEGORIES.map((category) => {
+            const count = docs.filter((d) => d.category === category).length;
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`apple-focus-ring apple-pressable rounded-full bg-[#ffffff] px-4 py-2 text-[14px] font-normal leading-[1.43] tracking-[-0.224px] text-[#1d1d1f] cursor-pointer ${
+                  active
+                    ? "border-2 border-[#0071e3]"
+                    : "border border-[#e0e0e0] hover:border-[#0066cc]"
+                }`}
+              >
+                {CATEGORY_LABELS[category].label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {allTags.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {allTags.map((tag) => {
               const active = selectedTag === tag;
               return (
@@ -154,117 +125,104 @@ export default function DocHubClient({ docs }: DocHubClientProps) {
                   key={tag}
                   type="button"
                   onClick={() => setSelectedTag(active ? null : tag)}
-                  className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                  className={`apple-focus-ring apple-pressable rounded-full bg-[#ffffff] px-3 py-1.5 text-[12px] font-normal leading-none tracking-[-0.12px] text-[#333333] cursor-pointer ${
                     active
-                      ? "border-indigo-600 bg-indigo-600 text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100"
+                      ? "border-2 border-[#0071e3] text-[#1d1d1f]"
+                      : "border border-[#e0e0e0] hover:border-[#0066cc]"
                   }`}
                 >
                   #{tag}
                 </button>
               );
             })}
-            {selectedTag && (
+            {selectedTag ? (
               <button
                 type="button"
                 onClick={() => setSelectedTag(null)}
-                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"
+                className="apple-focus-ring inline-flex items-center gap-1 px-2 py-1 text-[12px] font-normal text-[#0066cc] hover:underline cursor-pointer"
               >
                 <X className="h-3 w-3" />
-                초기화
+                태그 초기화
               </button>
-            )}
+            ) : null}
           </div>
-        )}
+        ) : null}
       </div>
 
+      {/* Store Utility Card Grid */}
       {filteredDocs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-sm font-medium text-slate-700">
+        <div className="mx-auto max-w-[980px] rounded-[18px] border border-[#e0e0e0] bg-[#ffffff] p-12 text-center">
+          <p className="text-[17px] font-semibold text-[#1d1d1f]">
             조건에 맞는 문서가 없습니다.
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            검색어나 카테고리/태그 필터를 초기화해 보세요.
+          <p className="mt-1 text-[14px] text-[#7a7a7a]">
+            검색어나 카테고리·태그 필터를 변경해 보세요.
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredDocs.map((doc) => {
             const catMeta = CATEGORY_LABELS[doc.category];
-            const riskMeta = doc.risk ? RISK_BADGES[doc.risk] : null;
-
             return (
               <Link
                 key={`${doc.category}-${doc.slug}`}
                 href={`/docs/${doc.category}/${doc.slug}/`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+                className="apple-focus-ring group flex flex-col justify-between rounded-[18px] border border-[#e0e0e0] bg-[#ffffff] p-6 transition-colors hover:border-[#0066cc]"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${catMeta.badgeClass}`}
+                      className={`rounded-full border px-2.5 py-0.5 text-[12px] font-normal leading-none tracking-[-0.12px] ${catMeta.badgeClass}`}
                     >
                       {catMeta.label}
                     </span>
-                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                      {doc.status}
-                    </span>
-                    {riskMeta && (
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${riskMeta.className}`}
-                      >
-                        {riskMeta.label}
-                      </span>
-                    )}
-                    {doc.pr?.number && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                        <GitPullRequest className="h-3.5 w-3.5" />
+                    {doc.pr?.number ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#e0e0e0] bg-[#f5f5f7] px-2.5 py-0.5 text-[12px] font-normal leading-none text-[#1d1d1f]">
+                        <GitPullRequest className="h-3 w-3" />
                         PR #{doc.pr.number}
                       </span>
-                    )}
+                    ) : null}
+                    {doc.review ? (
+                      <span className="rounded-full border border-[#e0e0e0] bg-[#ffffff] px-2.5 py-0.5 font-mono text-[12px] font-semibold leading-none text-[#0066cc]">
+                        {doc.review.score}/100
+                      </span>
+                    ) : null}
                   </div>
 
-                  <h2 className="mt-3 flex items-start justify-between gap-2 text-lg font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                    <span>{doc.title}</span>
-                    <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-indigo-600" />
-                  </h2>
+                  <h3 className="mt-4 text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-[#1d1d1f] group-hover:text-[#0066cc] transition-colors">
+                    {doc.title}
+                  </h3>
 
-                  {doc.summary && (
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                  {doc.summary ? (
+                    <p className="mt-2 line-clamp-3 text-[17px] font-normal leading-[1.47] tracking-[-0.374px] text-[#333333]">
                       {doc.summary}
                     </p>
-                  )}
+                  ) : null}
 
-                  {doc.metrics.length > 0 && (
+                  {doc.metrics.length > 0 ? (
                     <div className="mt-4 flex flex-wrap gap-2">
-                      {doc.metrics.slice(0, 3).map((metric, idx) => (
+                      {doc.metrics.slice(0, 2).map((metric, idx) => (
                         <div
                           key={`${metric.label}-${idx}`}
-                          className={`rounded-lg border px-2.5 py-1 text-xs ${
-                            METRIC_TONES[metric.tone || "neutral"] ||
-                            METRIC_TONES.neutral
-                          }`}
+                          className="rounded-[8px] border border-[#e0e0e0] bg-[#fafafc] px-2.5 py-1 text-[12px] leading-[1.29] text-[#333333]"
                         >
-                          <span className="opacity-75">{metric.label}: </span>
-                          <span className="font-semibold">{metric.value}</span>
+                          <span className="text-[#7a7a7a]">
+                            {metric.label}:{" "}
+                          </span>
+                          <span className="font-semibold text-[#1d1d1f]">
+                            {metric.value}
+                          </span>
                         </div>
                       ))}
                     </div>
-                  )}
+                  ) : null}
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  <div className="flex flex-wrap gap-1.5">
-                    {doc.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded bg-slate-100 px-2 py-0.5 text-slate-600"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="inline-flex items-center gap-1">
+                <div className="mt-6 flex items-center justify-between border-t border-[#f0f0f0] pt-4 text-[14px] font-normal leading-[1.43] tracking-[-0.224px]">
+                  <span className="text-[#0066cc] group-hover:underline">
+                    자세히 보기 &gt;
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[12px] text-[#7a7a7a]">
                     <Calendar className="h-3.5 w-3.5" />
                     {doc.date}
                   </span>

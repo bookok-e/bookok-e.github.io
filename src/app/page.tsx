@@ -1,93 +1,89 @@
-import { FileText, GitPullRequest, Compass, AlertTriangle } from "lucide-react";
+import Link from "next/link";
 import { getAllDocs } from "@/lib/docs";
+import PrDashboard from "@/components/PrDashboard";
 import DocHubClient from "@/components/DocHubClient";
 
 export default function HomePage() {
   const docs = getAllDocs();
-  const prCount = docs.filter((d) => d.category === "pr-reviews").length;
-  const designCount = docs.filter((d) => d.category === "designs").length;
-  const highRiskCount = docs.filter(
-    (d) =>
-      d.category === "pr-reviews" &&
-      (d.risk === "medium" || d.risk === "high" || d.risk === "critical")
+  const prDocs = docs.filter((d) => d.category === "pr-reviews");
+  const openPrCount = prDocs.filter(
+    (d) => (d.pr?.state ?? d.status.toUpperCase()) === "OPEN"
   ).length;
+  const designCount = docs.filter((d) => d.category === "designs").length;
+  const totalFindings = prDocs.reduce(
+    (sum, d) => sum + (d.review?.findings.length ?? 0),
+    0
+  );
 
-  const stats = [
-    {
-      label: "전체 문서",
-      value: docs.length,
-      icon: FileText,
-      accent: "text-slate-700 bg-slate-100",
-    },
-    {
-      label: "PR 리뷰 보고서",
-      value: prCount,
-      icon: GitPullRequest,
-      accent: "text-indigo-700 bg-indigo-50",
-    },
-    {
-      label: "설계 문서",
-      value: designCount,
-      icon: Compass,
-      accent: "text-emerald-700 bg-emerald-50",
-    },
-    {
-      label: "주의/고위험 PR",
-      value: highRiskCount,
-      icon: AlertTriangle,
-      accent: "text-amber-700 bg-amber-50",
-    },
+  const summaryItems = [
+    { label: "대상 PR 리포트", value: `${prDocs.length}건` },
+    { label: "진행 중(OPEN) PR", value: `${openPrCount}건` },
+    { label: "AI 개선 피드백", value: `${totalFindings}건` },
+    { label: "설계 문서", value: `${designCount}건` },
   ];
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="max-w-3xl">
-          <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-            AI Generated Docs · Mermaid Visualization · LLM Context Ready
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            엔지니어링 문서 &amp; PR 리뷰 허브
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-            AI가 생성한 PR 리뷰 보고서와 시스템 설계 문서를{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-mono text-slate-800">
-              content/**/*.md
-            </code>{" "}
-            단일 원본으로 관리하고, 웹 시각화 및{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-mono text-slate-800">
-              /llms.txt
-            </code>{" "}
-            맥락 인덱스로 제공합니다.
+    <div>
+      {/* Tile 1: Light Hero Tile */}
+      <section className="w-full bg-[#ffffff] text-[#1d1d1f] py-12 sm:py-20">
+        <div className="mx-auto max-w-[980px] px-4 sm:px-6 text-center">
+          <p className="font-display text-[21px] font-semibold leading-[1.19] tracking-[0.231px] text-[#1d1d1f]">
+            bookok-e Engineering Hub
           </p>
-        </div>
+          <h1 className="mt-3 font-display text-[34px] sm:text-[40px] lg:text-[56px] font-semibold leading-[1.07] tracking-[-0.28px] text-[#1d1d1f]">
+            실제 PR 리뷰와 설계를
+            <br />
+            한눈에 읽는 아카이브.
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl font-display text-[21px] sm:text-[28px] font-normal leading-[1.14] tracking-[0.196px] text-[#333333]">
+            순수 Markdown 단일 원본, AI 기반 정량 평가, LLM 맥락 인덱스까지.
+          </p>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {stats.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.label}
-                className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500">
-                    {item.label}
-                  </span>
-                  <span className={`rounded-lg p-1.5 ${item.accent}`}>
-                    <Icon className="h-4 w-4" />
-                  </span>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="#pr-dashboard"
+              className="apple-focus-ring apple-pressable inline-flex items-center justify-center rounded-full bg-[#0066cc] px-[22px] py-[11px] text-[17px] font-normal leading-[1.47] tracking-[-0.374px] text-[#ffffff]"
+            >
+              PR 대시보드 보기
+            </a>
+            <Link
+              href="/llms.txt"
+              className="apple-focus-ring apple-pressable inline-flex items-center justify-center rounded-full border border-[#0066cc] bg-[#ffffff] px-[22px] py-[11px] text-[17px] font-normal leading-[1.47] tracking-[-0.374px] text-[#0066cc]"
+            >
+              llms.txt 읽기
+            </Link>
+          </div>
+
+          <div className="mt-14 grid grid-cols-2 gap-4 border-t border-[#e0e0e0] pt-8 sm:grid-cols-4">
+            {summaryItems.map((item) => (
+              <div key={item.label} className="text-center">
+                <div className="text-[14px] font-normal leading-[1.43] tracking-[-0.224px] text-[#7a7a7a]">
+                  {item.label}
                 </div>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
+                <div className="mt-1 font-display text-[28px] font-semibold leading-[1.14] tracking-[-0.28px] text-[#1d1d1f]">
                   {item.value}
-                </p>
+                </div>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </section>
 
-      <DocHubClient docs={docs} />
+      {/* Tile 2: Dark PR Dashboard Tile */}
+      <section
+        id="pr-dashboard"
+        className="w-full scroll-mt-[96px] bg-[#272729] text-[#ffffff] py-12 sm:py-20"
+      >
+        <PrDashboard prs={prDocs} />
+      </section>
+
+      {/* Tile 3: Parchment Document Explorer Tile */}
+      <section
+        id="docs-explorer"
+        className="w-full scroll-mt-[96px] bg-[#f5f5f7] text-[#1d1d1f] py-12 sm:py-20"
+      >
+        <DocHubClient docs={docs} />
+      </section>
     </div>
   );
 }
