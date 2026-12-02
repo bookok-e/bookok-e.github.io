@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+}
+
+.prose pre {
+  @apply bg-slate-900 text-slate-100 rounded-xl border border-slate-800;
+}
+
+.prose code:not(pre code) {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 text-sm font-medium text-slate-800;
+}
+
+.prose code:not(pre code)::before,
+.prose code:not(pre code)::after {
+  content: "";
+}

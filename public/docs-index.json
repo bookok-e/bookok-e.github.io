@@ -1,0 +1,86 @@
+{
+  "siteUrl": "https://bookok-e.github.io",
+  "generatedAt": "2026-12-02T00:51:11.634Z",
+  "total": 2,
+  "docs": [
+    {
+      "slug": "pr-001-initial-hub",
+      "category": "pr-reviews",
+      "title": "PR #1: 문서 허브 초기 구축 및 자동 인덱스 파이프라인 리뷰",
+      "date": "2026-12-02",
+      "status": "approved",
+      "summary": "Next.js static export 기반 문서 허브 초기 스캐폴딩, Mermaid 시각화 렌더러, llms.txt 자동 생성 스크립트 검토 보고서",
+      "tags": [
+        "nextjs",
+        "github-pages",
+        "scaffold",
+        "llms-txt"
+      ],
+      "author": "AI Reviewer",
+      "risk": "low",
+      "pr": {
+        "number": 1,
+        "repo": "bookok-e/bookok-e.github.io",
+        "url": "https://github.com/bookok-e/bookok-e.github.io/pull/1",
+        "branch": "main",
+        "base": "main",
+        "filesChanged": 14,
+        "additions": 820,
+        "deletions": 4
+      },
+      "metrics": [
+        {
+          "label": "리스크 등급",
+          "value": "Low",
+          "tone": "good"
+        },
+        {
+          "label": "빌드 타깃",
+          "value": "Static Export",
+          "tone": "good"
+        },
+        {
+          "label": "자동 생성",
+          "value": "llms.txt",
+          "tone": "neutral"
+        }
+      ],
+      "repoPath": "content/pr-reviews/pr-001-initial-hub.md",
+      "url": "https://bookok-e.github.io/docs/pr-reviews/pr-001-initial-hub/"
+    },
+    {
+      "slug": "docs-hub-architecture",
+      "category": "designs",
+      "title": "bookok-e 문서 허브 아키텍처 설계",
+      "date": "2026-12-02",
+      "status": "approved",
+      "summary": "AI 생성 PR 리뷰·설계 문서를 순수 Markdown으로 관리하고 Next.js 정적 export로 시각화하며 llms.txt로 LLM 맥락을 제공하는 구조 설계",
+      "tags": [
+        "architecture",
+        "nextjs",
+        "llm-context",
+        "mermaid"
+      ],
+      "author": "AI Architect",
+      "metrics": [
+        {
+          "label": "원본 포맷",
+          "value": "Markdown + YAML",
+          "tone": "good"
+        },
+        {
+          "label": "호스팅 방식",
+          "value": "Static Export",
+          "tone": "good"
+        },
+        {
+          "label": "LLM 인덱스",
+          "value": "llms.txt + JSON",
+          "tone": "neutral"
+        }
+      ],
+      "repoPath": "content/designs/docs-hub-architecture.md",
+      "url": "https://bookok-e.github.io/docs/designs/docs-hub-architecture/"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# bookok-e Docs Hub
+
+> PR 리뷰 보고서, 설계 문서, ADR 및 분석 리포트를 시각화해 모아두는 엔지니어링 문서 허브입니다.
+> Site: https://bookok-e.github.io
+> LLM Context Rule: 전체 구조를 파악할 때 이 파일 또는 `/docs-index.json`을 먼저 읽고, 필요한 문서의 `repoPath`(`content/**/*.md`)만 선택해 원문을 읽으세요.
+
+Generated at: 2026-12-02T00:51:11.634Z
+Total documents: 2
+
+## PR Review Reports (pr-reviews)
+
+- [PR #1: 문서 허브 초기 구축 및 자동 인덱스 파이프라인 리뷰](https://bookok-e.github.io/docs/pr-reviews/pr-001-initial-hub/)
+  - repoPath: `content/pr-reviews/pr-001-initial-hub.md`
+  - meta: date: 2026-12-02 | status: approved | risk: low | PR #1 | tags: nextjs, github-pages, scaffold, llms-txt
+  - summary: Next.js static export 기반 문서 허브 초기 스캐폴딩, Mermaid 시각화 렌더러, llms.txt 자동 생성 스크립트 검토 보고서
+
+## Design & Architecture Docs (designs)
+
+- [bookok-e 문서 허브 아키텍처 설계](https://bookok-e.github.io/docs/designs/docs-hub-architecture/)
+  - repoPath: `content/designs/docs-hub-architecture.md`
+  - meta: date: 2026-12-02 | status: approved | tags: architecture, nextjs, llm-context, mermaid
+  - summary: AI 생성 PR 리뷰·설계 문서를 순수 Markdown으로 관리하고 Next.js 정적 export로 시각화하며 llms.txt로 LLM 맥락을 제공하는 구조 설계
